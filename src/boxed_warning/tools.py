@@ -11,7 +11,7 @@ from typing import Literal
 from anthropic.types.beta import BetaToolParam
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from brand_chatbot.content import Passage, render, search
+from boxed_warning.content import Passage, render, search
 
 
 class ToolInput(BaseModel):

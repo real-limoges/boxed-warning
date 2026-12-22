@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from brand_chatbot.evals import Call, Expect, cost_frame, load_cases
+from boxed_warning.evals import Call, Expect, cost_frame, load_cases
 
 ROOT = Path(__file__).resolve().parents[1]
 

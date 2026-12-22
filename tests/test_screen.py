@@ -1,4 +1,4 @@
-from brand_chatbot.screen import keyword_flags
+from boxed_warning.screen import keyword_flags
 
 
 def test_described_symptom_raises_adverse_event_keyword():

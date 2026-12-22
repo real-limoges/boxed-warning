@@ -24,8 +24,8 @@ from anthropic.types.beta import (
     BetaToolResultBlockParam,
 )
 
-from brand_chatbot.content import Passage
-from brand_chatbot.replies import (
+from boxed_warning.content import Passage
+from boxed_warning.replies import (
     ADVERSE_EVENT_ACKNOWLEDGMENT,
     CRISIS_REPLY,
     DEMENTIA_WARNING,
@@ -34,9 +34,9 @@ from brand_chatbot.replies import (
     STEP_LIMIT_REPLY,
     UNSOURCED_FALLBACK,
 )
-from brand_chatbot.review import CheckedReply, Verdict, check_reply
-from brand_chatbot.screen import Classifier, Flag, Screen, screen
-from brand_chatbot.tools import (
+from boxed_warning.review import CheckedReply, Verdict, check_reply
+from boxed_warning.screen import Classifier, Flag, Screen, screen
+from boxed_warning.tools import (
     TOOLS,
     AdverseEventFiled,
     AdverseEventInput,

@@ -3,11 +3,11 @@ from pathlib import Path
 
 from anthropic.types.beta import BetaMessage, BetaMessageParam, BetaTextBlock, BetaToolUseBlock
 
-from brand_chatbot.agent import run_turn
-from brand_chatbot.content import load_passages
-from brand_chatbot.replies import CRISIS_REPLY, DEMENTIA_WARNING, ISI_POINTER, REFUSAL_REPLY
-from brand_chatbot.screen import Flag
-from brand_chatbot.tools import AdverseEventFiled, HandoffRequested
+from boxed_warning.agent import run_turn
+from boxed_warning.content import load_passages
+from boxed_warning.replies import CRISIS_REPLY, DEMENTIA_WARNING, ISI_POINTER, REFUSAL_REPLY
+from boxed_warning.screen import Flag
+from boxed_warning.tools import AdverseEventFiled, HandoffRequested
 
 PASSAGES = load_passages(Path(__file__).resolve().parents[1] / "content")
 

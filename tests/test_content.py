@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from brand_chatbot.content import load_passages, parse_passages, search
+from boxed_warning.content import load_passages, parse_passages, search
 
 CONTENT = Path(__file__).resolve().parents[1] / "content"
 

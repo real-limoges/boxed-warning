@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from brand_chatbot.content import load_passages
-from brand_chatbot.tools import AdverseEventFiled, EnrollmentStarted, run_tool
+from boxed_warning.content import load_passages
+from boxed_warning.tools import AdverseEventFiled, EnrollmentStarted, run_tool
 
 PASSAGES = load_passages(Path(__file__).resolve().parents[1] / "content")
 

@@ -97,7 +97,9 @@ The next step is more cases from real transcripts, labeled by MLR and drug safet
 ## Deferred
 
 - Authentication, rate limiting, and abuse protection.
-- Persistent sessions (they live in memory, and when two requests in one session overlap, only the last one is kept).
+- Persistent sessions.
+  They live in memory, capped at 1,000 with the least recently used evicted, and the model sees the last 20 visitor turns.
+  A second message sent while a session is mid-turn gets a 409.
 - Real integrations for drug safety, the support program, and handoff.
 - A provider-facing mode, Spanish, and an accessibility review.
 - Consent and privacy notices before collecting contact details.
