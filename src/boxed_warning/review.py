@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from brand_chatbot.replies import DOSING_FALLBACK, UNSOURCED_FALLBACK
+from boxed_warning.replies import DOSING_FALLBACK, UNSOURCED_FALLBACK
 
 type Verdict = Literal["passed", "dosing_advice", "unsourced_claim"]
 

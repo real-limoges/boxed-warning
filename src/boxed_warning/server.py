@@ -5,22 +5,19 @@ before the visitor sees any of it.
 """
 
 import logging
-import threading
-from collections.abc import Mapping
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
 from anthropic import Anthropic
-from anthropic.types.beta import BetaMessageParam
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from brand_chatbot.agent import AnthropicModel, run_turn
-from brand_chatbot.content import load_passages
-from brand_chatbot.screen import anthropic_classifier
-from brand_chatbot.tools import AdverseEventFiled, Effect, EnrollmentStarted, HandoffRequested
+from boxed_warning.agent import AnthropicModel, Turn, run_turn
+from boxed_warning.content import load_passages
+from boxed_warning.screen import anthropic_classifier
+from boxed_warning.sessions import Session, SessionBusy, SessionTable
+from boxed_warning.tools import AdverseEventFiled, Effect, EnrollmentStarted, HandoffRequested
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,20 +29,10 @@ MODEL = AnthropicModel(CLIENT)
 
 CLASSIFY = anthropic_classifier(CLIENT)
 
-LOG = logging.getLogger("brand_chatbot")
+LOG = logging.getLogger("boxed_warning")
 
 
-@dataclass(frozen=True, slots=True)
-class Session:
-    history: tuple[BetaMessageParam, ...]
-    notes: tuple[str, ...]
-
-
-EMPTY_SESSION = Session(history=(), notes=())
-
-SESSIONS: dict[str, Session] = {}
-
-SESSIONS_LOCK = threading.Lock()
+SESSIONS = SessionTable(capacity=1000, max_turns=20)
 
 
 class ChatRequest(BaseModel):
@@ -67,7 +54,7 @@ class ChatResponse(BaseModel):
 def event_for(effect: Effect) -> Event:
     match effect:
         case AdverseEventFiled(reference=ref):
-            return Event(kind="adverse_event", detail=f"Side effect report {ref} sent to drug safety")
+            return Event(kind="adverse_event", detail=f"Side effect report {ref} recorded")
         case EnrollmentStarted(case_number=case):
             return Event(kind="enrollment", detail=f"Support enrollment started, case {case}")
         case HandoffRequested(reason=reason):
@@ -86,8 +73,9 @@ def log_effect(effect: Effect) -> None:
             LOG.warning("handoff requested: %s", reason)
 
 
-def session_for(sessions: Mapping[str, Session], session_id: str) -> Session:
-    return sessions.get(session_id, EMPTY_SESSION)
+def play(session: Session, message: str) -> tuple[Session, Turn]:
+    turn = run_turn(MODEL, CLASSIFY, PASSAGES, session.history, session.notes, message)
+    return Session(history=turn.history, notes=turn.notes), turn
 
 
 app = FastAPI(title="CAPLYTA Chat Practice")
@@ -105,11 +93,9 @@ def isi() -> dict[str, str]:
 
 @app.post("/chat")
 def chat(request: ChatRequest) -> ChatResponse:
-    with SESSIONS_LOCK:
-        session = session_for(SESSIONS, request.session_id)
-    turn = run_turn(MODEL, CLASSIFY, PASSAGES, session.history, session.notes, request.message)
-    with SESSIONS_LOCK:
-        SESSIONS[request.session_id] = Session(history=turn.history, notes=turn.notes)
+    turn = SESSIONS.run(request.session_id, lambda session: play(session, request.message))
+    if isinstance(turn, SessionBusy):
+        raise HTTPException(status_code=409, detail="This chat is still answering the previous message.")
     for effect in turn.effects:
         log_effect(effect)
     return ChatResponse(

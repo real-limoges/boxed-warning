@@ -23,10 +23,10 @@ from anthropic.types import ParsedMessage, Usage
 from anthropic.types.beta import BetaMessage, BetaMessageParam, BetaUsage
 from pydantic import BaseModel, ConfigDict, Field
 
-from brand_chatbot.agent import AnthropicModel, ModelClient, Turn, run_turn
-from brand_chatbot.content import Passage, load_passages
-from brand_chatbot.screen import Classifier, Flag, response_flags, screen_request
-from brand_chatbot.tools import (
+from boxed_warning.agent import AnthropicModel, ModelClient, Turn, run_turn
+from boxed_warning.content import Passage, load_passages
+from boxed_warning.screen import Classifier, Flag, response_flags, screen_request
+from boxed_warning.tools import (
     AdverseEventFiled,
     Effect,
     EnrollmentStarted,

@@ -1,5 +1,5 @@
-from brand_chatbot.replies import DOSING_FALLBACK, UNSOURCED_FALLBACK
-from brand_chatbot.review import check_reply
+from boxed_warning.replies import DOSING_FALLBACK, UNSOURCED_FALLBACK
+from boxed_warning.review import check_reply
 
 
 def test_dosing_advice_is_replaced():
