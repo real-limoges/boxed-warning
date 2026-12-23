@@ -29,7 +29,7 @@ just evals                     # real API calls on both models
    If the classifier also saw an adverse event, it files a report too.
 3. **Add this turn's notes.**
    `note_messages` puts notes in a system message after the visitor's message.
-   The top-level system prompt never changes, since Opus binds each thinking block to it.
+   The top-level system prompt never changes, on the assumption that Opus binds each thinking block to it.
 4. **Run the tool loop.**
    `run_loop` calls Opus with the five tools and runs what it asks for, up to `MAX_STEPS` rounds.
    It stops on a final answer, a refusal, a truncated tool call, or the step limit.
@@ -125,4 +125,4 @@ Recent runs passed 30 of 31, with a different case failing each time.
 | `static/index.html` | The chat page |
 | `evals/cases.yaml` | 31 eval cases in seven categories |
 | `tests/` | Tests run with `pytest` against a scripted fake model |
-| `DECISIONS.md` | The design decisions, tradeoffs, and what was deferred |
+| `decisions.md` | The design decisions, tradeoffs, and what was deferred |

@@ -13,6 +13,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from boxed_warning.content import Passage, render, search
 
+type ToolName = Literal[
+    "search_approved_content",
+    "check_copay_eligibility",
+    "start_hub_enrollment",
+    "report_adverse_event",
+    "escalate_to_human",
+]
+
 
 class ToolInput(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -70,6 +78,18 @@ class HandoffRequested:
 
 
 type Effect = AdverseEventFiled | EnrollmentStarted | HandoffRequested
+
+type EffectKind = Literal["adverse_event", "enrollment", "handoff"]
+
+
+def effect_kind(effect: Effect) -> EffectKind:
+    match effect:
+        case AdverseEventFiled():
+            return "adverse_event"
+        case EnrollmentStarted():
+            return "enrollment"
+        case HandoffRequested():
+            return "handoff"
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,7 +188,7 @@ def run_tool(passages: tuple[Passage, ...], name: str, raw_input: object) -> Too
         return failure(f"Invalid input: {error}")
 
 
-def definition(name: str, description: str, schema: type[ToolInput]) -> BetaToolParam:
+def definition(name: ToolName, description: str, schema: type[ToolInput]) -> BetaToolParam:
     return {"name": name, "description": description, "input_schema": schema.model_json_schema()}
 
 

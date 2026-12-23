@@ -1,18 +1,24 @@
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 
-from anthropic.types.beta import BetaMessage, BetaMessageParam, BetaTextBlock, BetaToolUseBlock
+from anthropic.types.beta import (
+    BetaMessage,
+    BetaMessageParam,
+    BetaStopReason,
+    BetaTextBlock,
+    BetaToolUseBlock,
+)
 
 from boxed_warning.agent import run_turn
 from boxed_warning.content import load_passages
 from boxed_warning.replies import CRISIS_REPLY, DEMENTIA_WARNING, ISI_POINTER, REFUSAL_REPLY
-from boxed_warning.screen import Flag
+from boxed_warning.screen import Classifier, Flag
 from boxed_warning.tools import AdverseEventFiled, HandoffRequested
 
 PASSAGES = load_passages(Path(__file__).resolve().parents[1] / "content")
 
 
-def text_message(text: str, stop_reason: str = "end_turn") -> BetaMessage:
+def text_message(text: str, stop_reason: BetaStopReason = "end_turn") -> BetaMessage:
     return BetaMessage.model_construct(
         id="msg",
         type="message",
@@ -23,7 +29,7 @@ def text_message(text: str, stop_reason: str = "end_turn") -> BetaMessage:
     )
 
 
-def tool_message(name: str, tool_input: dict[str, object]) -> BetaMessage:
+def tool_message(name: str, tool_input: Mapping[str, object]) -> BetaMessage:
     return BetaMessage.model_construct(
         id="msg",
         type="message",
@@ -44,7 +50,7 @@ class ScriptedModel:
         return next(self.responses)
 
 
-def classifier(*flags: Flag):
+def classifier(*flags: Flag) -> Classifier:
     return lambda text: frozenset(flags)
 
 

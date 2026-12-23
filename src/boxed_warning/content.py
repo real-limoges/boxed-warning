@@ -1,12 +1,13 @@
 """Real Approved content. It is the only source the bot may state facts from.
 
-Retrieval is BM25 over a few dozen reviewed passages. BM25 was chosen because
-the SnowballStemmer can't lemmatize and there were clashes I didn't like.
-Words are reduced to their dictionary form, so "taken" matches "take".
-I've been playing around with this with my Taiga project sometimes.
+Retrieval is BM25 over a few dozen reviewed passages. Words are reduced to their
+dictionary form with simplemma, so "taken" matches "take". I went with that over
+the Snowball stemmer because a suffix stemmer can't lemmatize irregular verbs, and
+there were clashes I didn't like. I've been playing around with this in my Taiga
+project sometimes.
 
-A suffix stemmer can't do that for irregular verbs. Words that appear in most
-passages ("the", "caplyta") get little weight, so no stopword list is needed.
+Words that appear in most passages ("the", "caplyta") get little weight, so no
+stopword list is needed.
 The index is rebuilt on every search, which costs nothing at this size. For
 personalized chat prompts, this is the way.
 """
@@ -55,12 +56,12 @@ def load_passages(directory: Path) -> tuple[Passage, ...]:
     )
 
 
-def tokens(text: str) -> list[str]:
-    return [simplemma.lemmatize(word, lang="en") for word in WORD.findall(text.lower())]
+def tokens(text: str) -> tuple[str, ...]:
+    return tuple(simplemma.lemmatize(word, lang="en") for word in WORD.findall(text.lower()))
 
 
 def search(passages: tuple[Passage, ...], query: str, limit: int = 3) -> tuple[Passage, ...]:
-    index = BM25Okapi([tokens(f"{p.title} {p.text}") for p in passages])
+    index = BM25Okapi(tuple(tokens(f"{p.title} {p.text}") for p in passages))
     scores = index.get_scores(tokens(query))
     ranked = sorted(zip(scores, passages), key=lambda pair: pair[0], reverse=True)
     return tuple(passage for score, passage in ranked if score > 0)[:limit]

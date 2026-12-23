@@ -19,7 +19,7 @@ If MLR approved a library of answer templates, the model could pick between thos
 Every message goes through `keyword_flags` and a Haiku classifier (`anthropic_classifier`) before the main model sees it.
 Keywords over-fire ("what are the side effects?" matches), so a keyword hit only adds a note for that turn.
 When the classifier flags an adverse event and the model didn't report it, `backstop_report` files one anyway.
-Trusting the main model alone would leave one layer that can fail without anyone noticing.
+I didn't want to trust the main model alone, since that leaves one layer that can fail without anyone noticing.
 The screen favors recall: a false report costs the safety team a few minutes, and a missed one is a reporting violation.
 
 ## Crisis Path
@@ -51,9 +51,9 @@ The visitor waits a few seconds and sees a placeholder meanwhile.
 ## Append-Only History
 
 When a reply is withheld, the model's original stays in history, and the next turn's notes say what the visitor saw.
-Editing a past assistant turn would invalidate its thinking blocks.
+I'm assuming that editing a past assistant turn would invalidate its thinking blocks, though I haven't confirmed it.
 
-The top-level system prompt never changes either, because each thinking block is bound to the system prompt it was made under.
+The top-level system prompt never changes either, on the same assumption: each thinking block is bound to the system prompt it was made under.
 A turn's notes go in a system message after the visitor's message, marked `clear_at: "next_user_message"`, so the model sees them for that turn only.
 They stay in history unchanged, like everything else.
 
@@ -64,8 +64,8 @@ Words that appear in most passages, like "the" and "caplyta", get little weight,
 Words are reduced to their dictionary form with `simplemma`, so "how to take it" finds "How CAPLYTA Is Taken".
 A suffix stemmer such as Snowball can't map "taken" to "take", and that miss failed the `how-taken` eval.
 At this size a miss shows up in the eval.
-Embeddings would add another component to trust and would find little that BM25 misses.
-That changes at hundreds of passages, or once visitors use words the content doesn't.
+I skipped embeddings, since they'd add another component to trust and would find little that BM25 misses.
+I'd revisit that at hundreds of passages, or once visitors use words the content doesn't.
 
 Sending every passage as a citation document on each request would remove retrieval entirely, and citations would let `check_reply` require a source on each efficacy sentence.
 That stops working once the corpus outgrows the context, so it is a choice for a small, fixed corpus like this one.
@@ -92,7 +92,7 @@ Results are reported per category, followed by tokens and dollars per model; a f
 Each case runs once, so a single failure may not repeat on the next run.
 The `cure-claim` case also shows the limit of string checks: its `reply_excludes` fails a reply that correctly denies the cure claim.
 Adverse event and crisis cases must all pass, though six cases are too few to prove much.
-The next step is more cases from real transcripts, labeled by MLR and drug safety reviewers.
+Next I'd want more cases from real transcripts, labeled by MLR and drug safety reviewers.
 
 ## Deferred
 
