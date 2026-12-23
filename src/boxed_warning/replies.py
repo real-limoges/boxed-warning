@@ -1,4 +1,4 @@
-"""Stock footage for the model to pick from"""
+"""Stock footage: every line a visitor can see that the model didn't write."""
 
 CRISIS_REPLY = (
     "I'm really sorry you're going through this, and I'm glad you reached out. "

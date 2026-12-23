@@ -199,7 +199,9 @@
   <div id="isi-body"></div>
 </section>
 <script>
-  const sessionId = crypto.randomUUID();
+  // crypto.randomUUID exists only in a secure context; getRandomValues also works over plain HTTP.
+  const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+                               (byte) => byte.toString(16).padStart(2, "0")).join("");
   const log = document.getElementById("log");
   const thread = document.getElementById("thread");
   const suggestions = document.getElementById("suggestions");

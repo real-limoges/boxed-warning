@@ -6,18 +6,23 @@ before the visitor sees any of it.
 
 import logging
 from pathlib import Path
-from typing import Literal
 
 from anthropic import Anthropic
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from boxed_warning.agent import AnthropicModel, Turn, run_turn
 from boxed_warning.content import load_passages
 from boxed_warning.screen import anthropic_classifier
 from boxed_warning.sessions import Session, SessionBusy, SessionTable
-from boxed_warning.tools import AdverseEventFiled, Effect, EnrollmentStarted, HandoffRequested
+from boxed_warning.tools import (
+    AdverseEventFiled,
+    Effect,
+    EffectKind,
+    EnrollmentStarted,
+    HandoffRequested,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,20 +40,28 @@ LOG = logging.getLogger("boxed_warning")
 SESSIONS = SessionTable(capacity=1000, max_turns=20)
 
 
-class ChatRequest(BaseModel):
+class Record(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class ChatRequest(Record):
     session_id: str = Field(min_length=8, max_length=64)
     message: str = Field(min_length=1, max_length=2000)
 
 
-class Event(BaseModel):
-    kind: Literal["adverse_event", "enrollment", "handoff"]
+class Event(Record):
+    kind: EffectKind
     detail: str
 
 
-class ChatResponse(BaseModel):
+class ChatResponse(Record):
     reply: str
     show_isi: bool
     events: tuple[Event, ...]
+
+
+class IsiResponse(Record):
+    markdown: str
 
 
 def event_for(effect: Effect) -> Event:
@@ -87,8 +100,8 @@ def page() -> FileResponse:
 
 
 @app.get("/isi")
-def isi() -> dict[str, str]:
-    return {"markdown": (ROOT / "content" / "safety.md").read_text()}
+def isi() -> IsiResponse:
+    return IsiResponse(markdown=(ROOT / "content" / "safety.md").read_text())
 
 
 @app.post("/chat")

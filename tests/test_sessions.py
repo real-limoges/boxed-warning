@@ -1,4 +1,5 @@
 import threading
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -18,7 +19,7 @@ def visitor_turn(text: str) -> tuple[BetaMessageParam, ...]:
     )
 
 
-def append_turn(text: str):
+def append_turn(text: str) -> Callable[[Session], tuple[Session, str]]:
     def step(session: Session) -> tuple[Session, str]:
         return Session(history=(*session.history, *visitor_turn(text)), notes=()), text
 

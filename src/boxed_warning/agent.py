@@ -1,8 +1,8 @@
-"""All the stuff visitors do in order: screen, run the tool loop, check the reply
-and apply backstops.
+"""All the stuff that happens to a visitor's message, in order: screen it, run the
+tool loop, check the reply, and apply the backstops.
 
-History is append-onlyl I am adament that editing a past assistant turn would
-invalidate its thinking blocks, with nothign to actually back me up. Intuition.
+History is append-only. I am adamant that editing a past assistant turn would
+invalidate its thinking blocks, with nothing but intuition to back me up.
 The top-level system prompt never changes for the same reason: a thinking block
 is bound to the system prompt it was made under.
 
